@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Navigation Menu</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style id="app-style">
+    :root {
+      --primary-color: #3498db;
+      --primary-dark: #2980b9;
+      --secondary-color: #2ecc71;
+      --text-color: #333;
+      --bg-color: #fff;
+      --hover-scale: 1.05;
+      --transition-speed: 0.3s;
+      --scroll-threshold: 100px;
+      --mobile-breakpoint: 768px;
+      --font-family: 'Poppins', sans-serif;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: var(--font-family);
+      color: var(--text-color);
+      background-color: #f9f9f9;
+      min-height: 200vh; /* For scrolling demo */
+    }
+    
+    .nav-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      transition: all var(--transition-speed) ease;
+    }
+    
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 5%;
+      transition: all var(--transition-speed) ease;
+    }
+    
+    .navbar-default {
+      background-color: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .navbar-scrolled {
+      background-color: var(--bg-color);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      padding: 0.7rem 5%;
+    }
+    
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      transition: transform var(--transition-speed) ease;
+    }
+    
+    .logo:hover {
+      transform: scale(1.05);
+    }
+    
+    .logo i {
+      margin-right: 8px;
+    }
+    
+    .nav-links {
+      display: flex;
+      list-style: none;
+    }
+    
+    .nav-links li {
+      position: relative;
+      margin-left: 1.5rem;
+    }
+    
+    .nav-links a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.5rem 0.8rem;
+      border-radius: 4px;
+      transition: all var(--transition-speed) ease;
+      position: relative;
+    }
+    
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: var(--primary-color);
+      transition: width var(--transition-speed) ease;
+    }
+    
+    .nav-links a:hover {
+      color: var(--primary-color);
+      transform: scale(var(--hover-scale));
+    }
+    
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+    
+    .hamburger {
+      display: none;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-color);
+      transition: transform var(--transition-speed) ease;
+    }
+    
+    .hamburger:hover {
+      transform: scale(1.1);
+      color: var(--primary-color);
+    }
+    
+    .active-link {
+      color: var(--primary-color) !important;
+      font-weight: 600;
+    }
+    
+    .active-link::after {
+      width: 100%;
+    }
+    
+    .settings-panel {
+      position: fixed;
+      right: -350px;
+      top: 0;
+      width: 350px;
+      height: 100vh;
+      background-color: white;
+      box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      overflow-y: auto;
+      z-index: 1001;
+      transition: all 0.4s ease;
+    }
+    
+    .settings-panel.open {
+      right: 0;
+    }
+    
+    .settings-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--primary-color);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 1002;
+      border: none;
+      transition: all 0.3s ease;
+    }
+    
+    .settings-toggle:hover {
+      background: var(--primary-dark);
+      transform: scale(1.05);
+    }
+    
+    .settings-toggle i {
+      font-size: 1.2rem;
+    }
+    
+    .settings-heading {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .settings-heading button {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+    }
+    
+    .settings-heading button:hover {
+      background: #d32f2f;
+    }
+    
+    .settings-group {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 1.5rem;
+    }
+    
+    .settings-group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    
+    .settings-group h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #555;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    
+    .form-group input[type="color"] {
+      height: 40px;
+      padding: 0;
+    }
+    
+    .menu-items-container {
+      margin-top: 1rem;
+    }
+    
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .menu-item input {
+      flex: 1;
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    
+    .menu-item button {
+      background: #f44336;
+      color: white;
+      border: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    
+    .add-menu-item {
+      background: var(--secondary-color);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .add-menu-item:hover {
+      background: #27ae60;
+    }
+    
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+    
+    .loading-spinner {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary-color);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Media Queries */
+    @media screen and (max-width: 768px) {
+      .nav-links {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        background-color: var(--bg-color);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.5s ease;
+        opacity: 0;
+        visibility: hidden;
+      }
+      
+      .nav-links.active {
+        height: 100vh;
+        opacity: 1;
+        visibility: visible;
+        padding: 2rem;
+      }
+      
+      .nav-links li {
+        margin-left: 0;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.4s ease;
+      }
+      
+      .nav-links.active li {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      
+      .nav-links a {
+        font-size: 1.2rem;
+      }
+      
+      .hamburger {
+        display: block;
+        position: relative;
+        z-index: 2;
+      }
+      
+      .settings-panel {
+        width: 300px;
+        padding: 1.5rem;
+      }
+    }
+    
+    /* Design Style Classes */
+    .style-bold {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    }
+    
+    .style-bold .navbar {
+      padding: 1.2rem 5%;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .style-bold .nav-links a {
+      color: white;
+      font-weight: 600;
+    }
+    
+    .style-material {
+      background-color: var(--bg-color);
+    }
+    
+    .style-material .navbar {
+      border-radius: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1), 0 3px 6px rgba(0, 0, 0, 0.15);
+    }
+    
+    .style-neobrutalist {
+      background-color: #ffde59;
+      border: 3px solid black;
+    }
+    
+    .style-neobrutalist .navbar {
+      padding: 1rem 5%;
+    }
+    
+    .style-neobrutalist .nav-links a {
+      font-weight: 700;
+      border: 2px solid black;
+      box-shadow: 4px 4px 0 black;
+    }
+    
+    .style-glass {
+      background-color: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(15px);
+    }
+    
+    .style-glass .navbar {
+      background: transparent;
+      box-shadow: none;
+    }
+    
+    /* Demo content styles */
+    .content-section {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+    }
+    
+    .content-section h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: var(--primary-color);
+    }
+    
+    .content-section p {
+      font-size: 1.2rem;
+      max-width: 800px;
+      line-height: 1.6;
+    }
+    
+    section:nth-child(odd) {
+      background-color: #f9f9f9;
+    }
+    
+    section:nth-child(even) {
+      background-color: #eef5ff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <div class="nav-container" id="navbar">
+    <nav class="navbar navbar-default">
+      <a href="javascript:void(0)" class="logo">
+        <i class="fas fa-rocket"></i> NavPro
+      </a>
+      
+      <ul class="nav-links" id="navLinks">
+        <li><a href="javascript:void(0)" class="active-link">Home</a></li>
+        <li><a href="javascript:void(0)">Features</a></li>
+        <li><a href="javascript:void(0)">Services</a></li>
+        <li><a href="javascript:void(0)">Portfolio</a></li>
+        <li><a href="javascript:void(0)">About</a></li>
+        <li><a href="javascript:void(0)">Contact</a></li>
+      </ul>
+      
+      <button class="hamburger" id="hamburgerBtn">
+        <i class="fas fa-bars" id="menuIcon"></i>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Panel -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-heading">
+      <span>Customize Navigation</span>
+      <button id="resetSettings">Reset</button>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Brand Colors</h3>
+      <div class="form-group">
+        <label for="primaryColor">Primary Color</label>
+        <input type="color" id="primaryColor" value="#3498db">
+      </div>
+      <div class="form-group">
+        <label for="secondaryColor">Secondary Color</label>
+        <input type="color" id="secondaryColor" value="#2ecc71">
+      </div>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Typography</h3>
+      <div class="form-group">
+        <label for="fontFamily">Font Family</label>
+        <select id="fontFamily">
+          <option value="Poppins, sans-serif">Poppins</option>
+          <option value="Roboto, sans-serif">Roboto</option>
+          <option value="Montserrat, sans-serif">Montserrat</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="textColor">Text Color</label>
+        <input type="color" id="textColor" value="#333333">
+      </div>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Design Style</h3>
+      <div class="form-group">
+        <label><input type="radio" name="designStyle" value="bold"> Bold and Colorful</label><br>
+        <label><input type="radio" name="designStyle" value="material"> Material Design</label><br>
+        <label><input type="radio" name="designStyle" value="neobrutalist"> Neobrutalist</label><br>
+        <label><input type="radio" name="designStyle" value="glass"> Glassmorphism</label>
+      </div>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Menu Items</h3>
+      <div id="menuItemsContainer" class="menu-items-container">
+        <!-- Dynamically populated -->
+      </div>
+      <button id="addMenuItem" class="add-menu-item">Add Menu Item</button>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Hover Effects</h3>
+      <div class="form-group">
+        <label for="hoverScale">Hover Scale (1-1.2)</label>
+        <input type="range" id="hoverScale" min="1" max="1.2" step="0.01" value="1.05">
+      </div>
+      <div class="form-group">
+        <label for="transitionSpeed">Transition Speed (s)</label>
+        <input type="range" id="transitionSpeed" min="0.1" max="1" step="0.1" value="0.3">
+      </div>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Scroll Settings</h3>
+      <div class="form-group">
+        <label for="scrollThreshold">Scroll Threshold (px)</label>
+        <input type="number" id="scrollThreshold" min="10" max="500" value="100">
+      </div>
+    </div>
+    
+    <div class="settings-group">
+      <h3>Responsive Settings</h3>
+      <div class="form-group">
+        <label for="mobileBreakpoint">Mobile Breakpoint (px)</label>
+        <input type="number" id="mobileBreakpoint" min="320" max="1200" value="768">
+      </div>
+    </div>
+  </div>
+
+  <button class="settings-toggle" id="settingsToggle">
+    <i class="fas fa-cog"></i>
+  </button>
+
+  <!-- Demo Content -->
+  <div style="height: 80px;"></div> <!-- Spacer for fixed navbar -->
+  
+  <section class="content-section">
+    <div>
+      <h1>Modern Navigation Menu</h1>
+      <p>A customizable, responsive navigation bar with scroll effects and hover animations.</p>
+      <p>Scroll down to see the navigation change styles!</p>
+    </div>
+  </section>
+  
+  <section class="content-section">
+    <div>
+      <h1>Fully Customizable</h1>
+      <p>Change colors, fonts, hover effects, and more through the settings panel. Click the gear icon in the bottom right corner to customize.</p>
+    </div>
+  </section>
+  
+  <section class="content-section">
+    <div>
+      <h1>Mobile Friendly</h1>
+      <p>The navigation menu automatically adapts to different screen sizes, featuring a hamburger menu on mobile devices.</p>
+    </div>
+  </section>
+
+  <script id="app-script">
+    // Default settings
+    const defaultSettings = {
+      primaryColor: '#3498db',
+      secondaryColor: '#2ecc71',
+      textColor: '#333',
+      bgColor: '#fff',
+      hoverScale: 1.05,
+      transitionSpeed: 0.3,
+      scrollThreshold: 100,
+      mobileBreakpoint: 768,
+      fontFamily: 'Poppins, sans-serif',
+      designStyle: 'material',
+      menuItems: [
+        { label: 'Home', url: 'javascript:void(0)', active: true },
+        { label: 'Features', url: 'javascript:void(0)', active: false },
+        { label: 'Services', url: 'javascript:void(0)', active: false },
+        { label: 'Portfolio', url: 'javascript:void(0)', active: false },
+        { label: 'About', url: 'javascript:void(0)', active: false },
+        { label: 'Contact', url: 'javascript:void(0)', active: false }
+      ]
+    };
+    
+    // Get DOM elements
+    const navbar = document.getElementById('navbar');
+    const navLinks = document.getElementById('navLinks');
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const menuIcon = document.getElementById('menuIcon');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const settingsToggle = document.getElementById('settingsToggle');
+    const resetSettings = document.getElementById('resetSettings');
+    const menuItemsContainer = document.getElementById('menuItemsContainer');
+    const addMenuItem = document.getElementById('addMenuItem');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    
+    // Form inputs
+    const primaryColor = document.getElementById('primaryColor');
+    const secondaryColor = document.getElementById('secondaryColor');
+    const textColor = document.getElementById('textColor');
+    const fontFamily = document.getElementById('fontFamily');
+    const hoverScale = document.getElementById('hoverScale');
+    const transitionSpeed = document.getElementById('transitionSpeed');
+    const scrollThreshold = document.getElementById('scrollThreshold');
+    const mobileBreakpoint = document.getElementById('mobileBreakpoint');
+    
+    // Current settings
+    let currentSettings = { ...defaultSettings };
+    
+    // Initialize settings from localStorage if available
+    function initializeSettings() {
+      const savedSettings = localStorage.getItem('navSettings');
+      
+      if (savedSettings) {
+        try {
+          currentSettings = JSON.parse(savedSettings);
+        } catch (e) {
+          console.error('Error parsing saved settings:', e);
+          currentSettings = { ...defaultSettings };
+        }
+      }
+      
+      applySettings();
+      populateSettingsForm();
+      renderMenuItems();
+    }
+    
+    // Apply settings to the DOM
+    function applySettings() {
+      document.documentElement.style.setProperty('--primary-color', currentSettings.primaryColor);
+      document.documentElement.style.setProperty('--secondary-color', currentSettings.secondaryColor);
+      document.documentElement.style.setProperty('--text-color', currentSettings.textColor);
+      document.documentElement.style.setProperty('--bg-color', currentSettings.bgColor);
+      document.documentElement.style.setProperty('--hover-scale', currentSettings.hoverScale);
+      document.documentElement.style.setProperty('--transition-speed', `${currentSettings.transitionSpeed}s`);
+      document.documentElement.style.setProperty('--scroll-threshold', `${currentSettings.scrollThreshold}px`);
+      document.documentElement.style.setProperty('--mobile-breakpoint', `${currentSettings.mobileBreakpoint}px`);
+      document.documentElement.style.setProperty('--font-family', currentSettings.fontFamily);
+      
+      // Apply design style
+      navbar.className = 'nav-container';
+      navbar.classList.add(`style-${currentSettings.designStyle}`);
+      
+      renderMenuLinks();
+    }
+    
+    // Populate settings form with current values
+    function populateSettingsForm() {
+      primaryColor.value = currentSettings.primaryColor;
+      secondaryColor.value = currentSettings.secondaryColor;
+      textColor.value = currentSettings.textColor;
+      fontFamily.value = currentSettings.fontFamily;
+      hoverScale.value = currentSettings.hoverScale;
+      transitionSpeed.value = currentSettings.transitionSpeed;
+      scrollThreshold.value = currentSettings.scrollThreshold;
+      mobileBreakpoint.value = currentSettings.mobileBreakpoint;
+      
+      // Set design style radio button
+      const designStyleRadio = document.querySelector(`input[name="designStyle"][value="${currentSettings.designStyle}"]`);
+      if (designStyleRadio) {
+        designStyleRadio.checked = true;
+      }
+    }
+    
+    // Render menu items in settings panel
+    function renderMenuItems() {
+      menuItemsContainer.innerHTML = '';
+      
+      currentSettings.menuItems.forEach((item, index) => {
+        const menuItemDiv = document.createElement('div');
+        menuItemDiv.className = 'menu-item';
+        
+        const labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.value = item.label;
+        labelInput.placeholder = 'Label';
+        labelInput.addEventListener('change', (e) => {
+          currentSettings.menuItems[index].label = e.target.value;
+          saveAndApplySettings();
+        });
+        
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        urlInput.value = item.url;
+        urlInput.placeholder = 'URL';
+        urlInput.addEventListener('change', (e) => {
+          currentSettings.menuItems[index].url = e.target.value;
+          saveAndApplySettings();
+        });
+        
+        const removeBtn = document.createElement('button');
+        removeBtn.innerHTML = '×';
+        removeBtn.addEventListener('click', () => {
+          if (currentSettings.menuItems.length > 1) {
+            currentSettings.menuItems.splice(index, 1);
+            saveAndApplySettings();
+            renderMenuItems();
+          } else {
+            alert('You need at least one menu item!');
+          }
+        });
+        
+        menuItemDiv.appendChild(labelInput);
+        menuItemDiv.appendChild(urlInput);
+        menuItemDiv.appendChild(removeBtn);
+        menuItemsContainer.appendChild(menuItemDiv);
+      });
+    }
+    
+    // Render menu links in navbar
+    function renderMenuLinks() {
+      navLinks.innerHTML = '';
+      
+      currentSettings.menuItems.forEach((item) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.textContent = item.label;
+        
+        if (item.active) {
+          a.classList.add('active-link');
+        }
+        
+        a.addEventListener('click', (e) => {
+          document.querySelectorAll('.nav-links a').forEach(link => {
+            link.classList.remove('active-link');
+          });
+          a.classList.add('active-link');
+          
+          // Update active state in settings
+          currentSettings.menuItems.forEach(menuItem => {
+            menuItem.active = menuItem.label === item.label;
+          });
+          saveSettings();
+          
+          // Close mobile menu if open
+          if (navLinks.classList.contains('active')) {
+            toggleMobileMenu();
+          }
+        });
+        
+        li.appendChild(a);
+        navLinks.appendChild(li);
+      });
+    }
+    
+    // Save settings to localStorage and apply them
+    function saveAndApplySettings() {
+      saveSettings();
+      applySettings();
+    }
+    
+    // Save settings to localStorage
+    function saveSettings() {
+      localStorage.setItem('navSettings', JSON.stringify(currentSettings));
+    }
+    
+    // Toggle mobile menu
+    function toggleMobileMenu() {
+      navLinks.classList.toggle('active');
+      
+      if (navLinks.classList.contains('active')) {
+        menuIcon.classList.remove('fa-bars');
+        menuIcon.classList.add('fa-times');
+        document.body.style.overflow = 'hidden';
+      } else {
+        menuIcon.classList.remove('fa-times');
+        menuIcon.classList.add('fa-bars');
+        document.body.style.overflow = '';
+      }
+    }
+    
+    // Toggle settings panel
+    function toggleSettings() {
+      settingsPanel.classList.toggle('open');
+    }
+    
+    // Handle scroll event
+    function handleScroll() {
+      const scrollPosition = window.scrollY;
+      const navbarNav = document.querySelector('.navbar');
+      
+      if (scrollPosition > currentSettings.scrollThreshold) {
+        navbarNav.classList.add('navbar-scrolled');
+        navbarNav.classList.remove('navbar-default');
+      } else {
+        navbarNav.classList.remove('navbar-scrolled');
+        navbarNav.classList.add('navbar-default');
+      }
+    }
+    
+    // Add event listeners
+    hamburgerBtn.addEventListener('click', toggleMobileMenu);
+    settingsToggle.addEventListener('click', toggleSettings);
+    window.addEventListener('scroll', handleScroll);
+    
+    addMenuItem.addEventListener('click', () => {
+      currentSettings.menuItems.push({
+        label: 'New Item',
+        url: 'javascript:void(0)',
+        active: false
+      });
+      saveAndApplySettings();
+      renderMenuItems();
+    });
+    
+    resetSettings.addEventListener('click', () => {
+      if (confirm('Reset all navigation settings to default?')) {
+        currentSettings = { ...defaultSettings };
+        saveAndApplySettings();
+        populateSettingsForm();
+        renderMenuItems();
+      }
+    });
+    
+    // Settings form event listeners
+    primaryColor.addEventListener('input', (e) => {
+      currentSettings.primaryColor = e.target.value;
+      saveAndApplySettings();
+    });
+    
+    secondaryColor.addEventListener('input', (e) => {
+      currentSettings.secondaryColor = e.target.value;
+      saveAndApplySettings();
+    });
+    
+    textColor.addEventListener('input', (e) => {
+      currentSettings.textColor = e.target.value;
+      saveAndApplySettings();
+    });
+    
+    fontFamily.addEventListener('change', (e) => {
+      currentSettings.fontFamily = e.target.value;
+      saveAndApplySettings();
+    });
+    
+    hoverScale.addEventListener('input', (e) => {
+      currentSettings.hoverScale = parseFloat(e.target.value);
+      saveAndApplySettings();
+    });
+    
+    transitionSpeed.addEventListener('input', (e) => {
+      currentSettings.transitionSpeed = parseFloat(e.target.value);
+      saveAndApplySettings();
+    });
+    
+    scrollThreshold.addEventListener('change', (e) => {
+      currentSettings.scrollThreshold = parseInt(e.target.value);
+      saveAndApplySettings();
+    });
+    
+    mobileBreakpoint.addEventListener('change', (e) => {
+      currentSettings.mobileBreakpoint = parseInt(e.target.value);
+      saveAndApplySettings();
+    });
+    
+    // Initialize
+    document.querySelectorAll('input[name="designStyle"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          currentSettings.designStyle = e.target.value;
+          saveAndApplySettings();
+        }
+      });
+    });
+    
+    window.addEventListener('load', () => {
+      initializeSettings();
+      
+      // Hide loading overlay after settings are applied
+      setTimeout(() => {
+        loadingOverlay.style.opacity = '0';
+        setTimeout(() => {
+          loadingOverlay.style.display = 'none';
+        }, 500);
+      }, 800);
+    });
+    
+    // Initialize
+</script>
+</body>
+</html>
